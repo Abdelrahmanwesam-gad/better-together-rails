@@ -1,0 +1,25 @@
+name: acct2-test
+on: { push: { branches: [acct2-ci-issue-1153] } }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 3, persist-credentials: false }
+      - uses: ruby/setup-ruby@v1
+      - name: install
+        run: |
+          bundle install
+      - name: before (fix reverted, new test must FAIL)
+        run: |
+          for f in config/application.rb; do git show HEAD~2:$f > $f; done
+          if bundle exec rspec spec/requests/routing_error_logging_spec.rb; then echo "UNEXPECTED PASS"; exit 1; else echo "FAILED AS EXPECTED"; fi
+          git checkout -- config/application.rb
+      - name: after (with fix, new test must PASS)
+        run: |
+          bundle exec rspec spec/requests/routing_error_logging_spec.rb
+      - name: package tests
+        run: |
+          bundle exec rspec spec/requests
