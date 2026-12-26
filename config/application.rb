@@ -40,6 +40,10 @@ module BetterTogether
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 7.2
 
+    # Unknown URLs (mostly crawlers and scanners) and other exceptions that Rails answers with a 4xx are
+    # expected, so don't log them at ERROR, where they drown out real failures.
+    config.action_dispatch.log_rescued_responses = false
+
     config.active_storage.analyzers = [
       ActiveStorage::Analyzer::ImageAnalyzer::Vips,
       ActiveStorage::Analyzer::ImageAnalyzer::ImageMagick,
